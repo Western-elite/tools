@@ -825,6 +825,10 @@
     body.panel-open #passportBody,body.panel-open #dashboard,body.panel-open #dataTab{padding-right:calc(40vw + 20px)!important;}
     body.panel-open #dashboard,body.panel-open #dataTab{margin-right:16px;box-sizing:border-box;}
     body.panel-open .apv-bar{right:40vw;}
+    /* My Data is wider (day-by-day tables): reserve its full width so the passport and nav never sit under it */
+    #mydataPanel{width:56vw;}
+    body.mydata-open #passportBody,body.mydata-open #dashboard,body.mydata-open #dataTab{padding-right:calc(56vw + 20px)!important;}
+    body.mydata-open .apv-bar{right:56vw;}
   }
 
 
