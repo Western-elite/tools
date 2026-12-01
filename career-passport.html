@@ -599,7 +599,28 @@
   .mp-tbl th{background:var(--blue);color:#fff;text-align:left;padding:7px 14px;font-size:11px;letter-spacing:.03em;}
   .mp-tbl td{padding:9px 14px;border-bottom:1px solid var(--line);}
   .mp-tbl .mp-lab{font-weight:700;color:#3d4750;}
-  .mp-tbl .mp-last,.mp-tbl .mp-this,.mp-tbl .mp-t5d{font-weight:800;font-size:15px;}
+  .mp-tbl .mp-prev2,.mp-tbl .mp-last,.mp-tbl .mp-this,.mp-tbl .mp-t5d{font-weight:800;font-size:15px;}
+  .mp-tbl th small{display:block;font-weight:600;opacity:.75;font-size:11px;}
+  /* My Data: agent's own score detail (read-only) */
+  .pp-side-btn.st-mydata{background:#13427a;}
+  body:not(.md-ok) #mydataTab{display:none!important;} /* exported view-only files have no My Data script */
+  body.mydata-open #mydataPanel{transform:translateX(0);}
+  body.mydata-open #mydataTab{box-shadow:inset 0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.22);}
+  #mydataPanel{width:62vw;max-width:96vw;}
+  .md-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px;}
+  .md-tab{border:1px solid #c9d3de;background:#fff;color:#13427a;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;}
+  .md-tab.on{background:#13427a;color:#fff;border-color:#13427a;}
+  .md-bar select{padding:6px 8px;border:1px solid #c9d3de;border-radius:8px;font-weight:700;color:#13427a;}
+  .md-tbl{width:100%;border-collapse:collapse;font-size:13px;}
+  .md-tbl th{background:#13427a;color:#fff;text-align:left;padding:7px 8px;font-size:12px;white-space:nowrap;}
+  .md-tbl td{padding:7px 8px;border-bottom:1px solid #e3e9ef;vertical-align:top;}
+  .md-tbl td.md-p{font-weight:800;white-space:nowrap;}
+  .md-sub{font-size:11.5px;color:#6b7785;}
+  .md-day{border:1px solid #e3e9ef;border-radius:10px;margin:0 0 12px;overflow:hidden;background:#fff;}
+  .md-dayh{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:#f2f6fa;font-weight:800;color:#13427a;}
+  .md-y{color:#1f6b41;font-weight:800;} .md-n{color:#C00000;font-weight:800;}
+  .md-avg{margin:0 0 10px;font-size:13px;color:#3d4750;}
+
   /* Answered call & Availability show only on the manager/supervisor view, not the agent's */
   body.agentpv #metricPanel tr[data-m="answered"],body.agentpv #metricPanel tr[data-m="avail"],body.agentview #metricPanel tr[data-m="answered"],body.agentview #metricPanel tr[data-m="avail"]{display:none;}
   /* Live agent login (real per-agent sign-in): read-only, manager tools hidden */
@@ -1088,6 +1109,7 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   <button id="histTab" class="pp-side-btn st-hist" type="button">&#128337; History</button>
   <button id="dailyTab" class="pp-side-btn st-daily" type="button">&#128203; Daily</button>
   <button id="checkinTab" class="pp-side-btn st-checkin" type="button">&#10004; Check-ins</button>
+  <button id="mydataTab" class="pp-side-btn st-mydata" type="button">&#128202; My Data</button>
 </div></nav>
 
 <div class="wrap"><!-- ═══ 1 · OVERVIEW ═══ -->
@@ -2153,6 +2175,11 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       <p class="coach-lede">Check-ins with your manager &mdash; what you talked about and any next steps, newest first.</p>
       <div id="checkinBody"></div>
     </div>
+    <div id="mydataPanel" class="side-panel">
+      <div class="coach-head"><b>My Data</b><button class="side-close" type="button" aria-label="Close">&times;</button></div>
+      <p class="coach-lede">The day-by-day detail behind your Scoreboard &mdash; read-only. Pick a month to see each day&rsquo;s scores.</p>
+      <div id="mydataBody"></div>
+    </div>
   </div>
 
   <div class="sec" id="tetrack">
@@ -2580,7 +2607,7 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     document.querySelectorAll(".pp-nav a.toc-link").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();gotoPage(this.getAttribute("href").slice(1));});});
     makeCollapsibles();prepOverview();markEmpSign();
     (function(){var d=document.getElementById("coachDrawer");if(!d)return;var body=document.body;
-      function closeAll(){body.classList.remove("coach-open","esc-open","hist-open","daily-open","panel-open");}
+      function closeAll(){body.classList.remove("coach-open","esc-open","hist-open","daily-open","mydata-open","panel-open");}
       function toggle(which){var was=body.classList.contains(which+"-open");closeAll();if(!was){body.classList.add(which+"-open","panel-open");if(which==="hist"&&window.__histRefresh)window.__histRefresh();if(which==="daily"&&window.__weDailyRefresh)window.__weDailyRefresh();}}
       var ct=document.getElementById("coachTab");if(ct)ct.addEventListener("click",function(){toggle("coach");});
       var et=document.getElementById("escTab");if(et)et.addEventListener("click",function(){toggle("esc");});
@@ -3153,10 +3180,12 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function buildPanel(){
     if(document.getElementById("metricPanel"))return;var wrap=document.querySelector("#passportBody .wrap");if(!wrap)return;
     var p=document.createElement("div");p.id="metricPanel";
-    var rows=METRICS.map(function(m){return '<tr data-m="'+m.k+'"><td class="mp-lab">'+m.lab+'</td><td class="mp-last">—</td><td class="mp-this">—</td><td class="mp-goal">—</td></tr>';}).join("");
-    p.innerHTML='<table class="mp-tbl"><tr><th>Metric</th><th>Last month</th><th>This month</th><th id="mpGatesHdr">Gates</th></tr>'+rows+'</table><div class="mp-place" id="mpPlace">Current placement: <b id="mpLevel">—</b> <span id="mpPay"></span></div>';
+    var rows=METRICS.map(function(m){return '<tr data-m="'+m.k+'"><td class="mp-lab">'+m.lab+'</td><td class="mp-prev2">—</td><td class="mp-last">—</td><td class="mp-this">—</td><td class="mp-goal">—</td></tr>';}).join("");
+    p.innerHTML='<table class="mp-tbl"><tr><th>Metric</th><th id="mpHdrPrev2">2 months ago</th><th id="mpHdrLast">Last month</th><th id="mpHdrThis">This month</th><th id="mpGatesHdr">Gates</th></tr>'+rows+'</table><div class="mp-place" id="mpPlace">Current placement: <b id="mpLevel">—</b> <span id="mpPay"></span></div>';
     wrap.insertBefore(p,wrap.firstChild);
   }
+  function monLab(off){var t=new Date();return new Date(t.getFullYear(),t.getMonth()+off,1).toLocaleDateString(undefined,{month:"short",year:"numeric"});}
+  function paintMonthHdrs(){[["mpHdrPrev2","2 months ago",-2],["mpHdrLast","Last month",-1],["mpHdrThis","This month",0]].forEach(function(h){var el=document.getElementById(h[0]);if(el)el.innerHTML=h[1]+'<small>'+monLab(h[2])+'</small>';});}
   function cls(avg,goal){if(avg==null||goal==null||goal==="")return "";return avg>=goal?"mp-ok":"mp-bad";}
   var LEVELGATES={1:{call:85,order:98,acct:98},2:{call:90,order:98.5,acct:98.5},3:{call:93,order:99,acct:99},4:{call:95,order:99.5,acct:99.5}};
   function curLevelNum(){
@@ -3171,15 +3200,17 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(document.body.classList.contains("liveagent")){if(window.__weLastSnap)try{window.__weRenderSnapshot(window.__weLastSnap);}catch(e){}return;}
     buildPanel();var id=activeId();if(!id)return;var d=dials();
     var _lvl=curLevelNum();var _gh=document.getElementById("mpGatesHdr");if(_gh)_gh.innerHTML="Gates"+(_lvl?' <span style="font-weight:600;opacity:.8">&middot; Level '+_lvl+'</span>':"");
-    var _lm=monthRange(-1),_tm=monthRange(0);
+    var _lm=monthRange(-1),_tm=monthRange(0),_pm=monthRange(-2);paintMonthHdrs();
     METRICS.forEach(function(m){
-      var last=(m.wow?wowAvg(id,30).avg:rangeMetric(id,m.k,_lm.start,_lm.end).avg),
+      var prev2=(m.wow?wowAvg(id,30).avg:rangeMetric(id,m.k,_pm.start,_pm.end).avg),
+          last=(m.wow?wowAvg(id,30).avg:rangeMetric(id,m.k,_lm.start,_lm.end).avg),
           thism=(m.wow?wowAvg(id,30).avg:rangeMetric(id,m.k,_tm.start,_tm.end).avg),
           goal=(m.k==="call"||m.k==="order"||m.k==="acct")?levelGate(m.k):d[m.goal];
       var tr=document.querySelector('#metricPanel tr[data-m="'+m.k+'"]');if(!tr)return;
       var lC=tr.querySelector(".mp-last"),tC=tr.querySelector(".mp-this"),gC=tr.querySelector(".mp-goal");
       lC.textContent=fp(last);tC.textContent=fp(thism);gC.textContent=(goal===""||goal==null)?"—":(goal+"%");
       lC.className="mp-last "+cls(last,goal);tC.className="mp-this "+cls(thism,goal);
+      var pC=tr.querySelector(".mp-prev2");if(pC){pC.textContent=fp(prev2);pC.className="mp-prev2 "+cls(prev2,goal);}
     });
     var r=placement(id,d);document.getElementById("mpLevel").textContent=levelLabel(r.level);
     document.getElementById("mpPay").textContent=(r.pay==null?"":("· "+money(r.pay)+"/hr"))+(r.n?("  ·  "+r.n+"-day avg"):"");
@@ -3190,19 +3221,36 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     try{if(window.__weTETrackVis)window.__weTETrackVis(chanOn.text||chanOn.email,chanOn.email);}catch(e){}
     try{if(window.__weStashSnapshot)window.__weStashSnapshot(id,__weBuildSnap(id));}catch(e){}
   }
+  // Day-by-day detail for the agent's own "My Data" panel (their rows only; travels inside their passport snapshot)
+  function buildDetail(id,start){
+    var dd=dayAll()[id]||{},out=[];
+    function r1(v){return v==null?null:Math.round(v*10)/10;}
+    function msgs(arr,limit){return (arr||[]).map(function(t){return {c:t.c||"",r:t.r||"",p:t.p||"",o:msgOnTime(t,limit)?1:0,g:t.g?1:0,m:t.m?1:0,s:t.s?1:0};});}
+    Object.keys(dd).sort().forEach(function(ds){
+      var dt=new Date(ds+"T00:00:00");if(isNaN(dt)||dt<start)return;var x=dd[ds]||{};
+      var errs={},oerr=0;ORDCAT_KEYS.forEach(function(k){var v=n(x[k]);if(v){errs[k]=v;oerr+=v;}});
+      var rec={d:ds,att:x.att||"",call:r1(dayVal(x,"call")),zoom:n(x.zoom),vc:bestVC(x),orders:n(x.orders),oerr:oerr,errs:errs,order:r1(dayVal(x,"order")),cod:n(x.cod),acctErr:n(x.acctErr),acct:r1(dayVal(x,"acct")),
+        text:r1(dayVal(x,"text")),email:r1(dayVal(x,"email")),tp:x.tp?{am:x.tp.am?1:0,mid:x.tp.mid?1:0,eod:x.tp.eod?1:0}:null,tx:msgs(x.texts,5),em:msgs(x.emails,15)};
+      var has=rec.att||rec.call!=null||rec.order!=null||rec.acct!=null||rec.zoom!=null||rec.vc!=null||rec.tx.length||rec.em.length||rec.tp;
+      if(has)out.push(rec);
+    });
+    return out;
+  }
+  window.__weBuildDetail=buildDetail;
   // Build a self-contained metrics snapshot the AGENT can see (no scoreboard access needed)
   function __weBuildSnap(id,levelTxt){
     if(!id)return null;
-    var lm=monthRange(-1),tm=monthRange(0),d=dials();
+    var lm=monthRange(-1),tm=monthRange(0),pm=monthRange(-2),d=dials();
     var lvlTxt=(levelTxt!=null&&levelTxt!=="")?levelTxt:((document.getElementById("cvLevel")||{}).value||"");
     var lvNum=/senior/i.test(lvlTxt)?4:parseInt((lvlTxt.match(/Level\s*([1-4])/i)||[])[1]||"1",10);if(!(lvNum>=1&&lvNum<=4))lvNum=1;
     var lg=LEVELGATES[lvNum]||{};var out={level:lvNum,metrics:{},placement:null};
     METRICS.forEach(function(m){var goal=(m.k==="call"||m.k==="order"||m.k==="acct")?(lg[m.k]!=null?lg[m.k]:null):d[m.goal];
-      out.metrics[m.k]={last:rangeMetric(id,m.k,lm.start,lm.end).avg,thism:rangeMetric(id,m.k,tm.start,tm.end).avg,t5d:avgMetric(id,m.k,5).avg,goal:(goal===""||goal==null)?null:goal};});
+      out.metrics[m.k]={prev2:rangeMetric(id,m.k,pm.start,pm.end).avg,last:rangeMetric(id,m.k,lm.start,lm.end).avg,thism:rangeMetric(id,m.k,tm.start,tm.end).avg,t5d:avgMetric(id,m.k,5).avg,goal:(goal===""||goal==null)?null:goal};});
     var pl=placement(id,d);out.placement={level:pl.level,pay:pl.pay};
     out.txt=window.__weTextOn?window.__weTextOn(id):false;
     out.eml=window.__weEmailOn?window.__weEmailOn(id):false;
     out.te=out.txt||out.eml;
+    out.det=buildDetail(id,pm.start);
     return out;
   }
   window.__weBuildSnapshot=__weBuildSnap;
@@ -3216,11 +3264,13 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   window.__weRenderSnapshot=function(snap){
     buildPanel();var mp=document.getElementById("metricPanel");if(!mp||!snap)return false;
     var lvl=curLevelNum();
+    paintMonthHdrs();
     var gh=document.getElementById("mpGatesHdr");if(gh)gh.innerHTML="Gates"+(lvl?' <span style="font-weight:600;opacity:.8">&middot; Level '+lvl+'</span>':"");
     METRICS.forEach(function(m){var mm=snap.metrics&&snap.metrics[m.k];var tr=mp.querySelector('tr[data-m="'+m.k+'"]');if(!tr||!mm)return;var goal=mm.goal;
       if(m.k==="call"||m.k==="order"||m.k==="acct"){var lg=LEVELGATES[lvl];if(lg&&lg[m.k]!=null)goal=lg[m.k];}
       var lC=tr.querySelector(".mp-last"),tC=tr.querySelector(".mp-this"),gC=tr.querySelector(".mp-goal");
       if(lC){lC.textContent=fp(mm.last);lC.className="mp-last "+cls(mm.last,goal);}
+      var pC=tr.querySelector(".mp-prev2");if(pC){var pv=(mm.prev2===undefined?null:mm.prev2);pC.textContent=fp(pv);pC.className="mp-prev2 "+cls(pv,goal);}
       if(tC){tC.textContent=fp(mm.thism);tC.className="mp-this "+cls(mm.thism,goal);}
       if(gC)gC.textContent=(goal==null)?"—":(goal+"%");});
     if(snap.placement){var lv=document.getElementById("mpLevel");if(lv)lv.textContent=levelLabel(snap.placement.level);var pay=document.getElementById("mpPay");if(pay)pay.textContent=(snap.placement.pay==null?"":("· "+money(snap.placement.pay)+"/hr"));var pl2=document.getElementById("mpPlace");if(pl2)pl2.classList.toggle("bad",snap.placement.level===0);}
@@ -4156,7 +4206,7 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   window.__weCheckinRefresh=renderPanel;
   function wirePanel(){
     var t=document.getElementById("checkinTab");if(!t||t.__w)return;t.__w=true;var b=document.body;
-    t.addEventListener("click",function(){var was=b.classList.contains("checkin-open");b.classList.remove("coach-open","esc-open","hist-open","daily-open","checkin-open","panel-open");if(!was){b.classList.add("checkin-open","panel-open");renderPanel();}});
+    t.addEventListener("click",function(){var was=b.classList.contains("checkin-open");b.classList.remove("coach-open","esc-open","hist-open","daily-open","checkin-open","mydata-open","panel-open");if(!was){b.classList.add("checkin-open","panel-open");renderPanel();}});
     ["coachTab","escTab","histTab","dailyTab"].forEach(function(id){var x=document.getElementById(id);if(x)x.addEventListener("click",function(){b.classList.remove("checkin-open");},true);});
     var cl=document.querySelector("#checkinPanel .side-close");if(cl)cl.addEventListener("click",function(){b.classList.remove("checkin-open","panel-open");});
     var sel=document.getElementById("agentSelect");if(sel)sel.addEventListener("change",function(){if(b.classList.contains("checkin-open"))setTimeout(renderPanel,80);});
@@ -4369,6 +4419,84 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       if(isLiveAgent())return;var p=document.getElementById("dtPaneNews");if(p&&p.offsetParent)renderPane();else loadAll(function(){});},120000);
   }
   if(document.readyState==="loading")window.addEventListener("load",init);else setTimeout(init,0);
+})();
+</script>
+<script>
+/* ===== My Data: an agent's own day-by-day score detail (read-only) =====
+   Live agents read it from their own passport snapshot (their rows only), so no one sees another agent's data.
+   Leaders and "Preview as agent" see the selected agent's detail built live. */
+(function(){
+  "use strict";
+  var _sub="calls",_mon=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function pct(v){return v==null?"—":(Math.round(v*10)/10).toFixed(1)+"%";}
+  function cnum(v){return v==null||v===""?"—":String(v);}
+  function isLive(){return document.body.classList.contains("liveagent");}
+  function snap(){
+    if(isLive())return window.__weLastSnap||null;
+    var s=document.getElementById("agentSelect"),id=s?s.value:"";if(!id||!window.__weBuildSnapshot)return null;
+    try{return window.__weBuildSnapshot(id);}catch(e){return null;}
+  }
+  function cls(v,goal){if(v==null||goal==null)return "";return v>=goal?"md-y":"md-n";}
+  function goalOf(sn,k){var m=sn&&sn.metrics&&sn.metrics[k];return m&&m.goal!=null?m.goal:null;}
+  function monKey(ds){return ds.slice(0,7);}
+  function months(){var t=new Date(),out=[];for(var i=0;i<3;i++){var d=new Date(t.getFullYear(),t.getMonth()-i,1);out.push({k:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),lab:d.toLocaleDateString(undefined,{month:"long",year:"numeric"})+(i===0?" (this month)":"")});}return out;}
+  function fmtDay(ds){var d=new Date(ds+"T00:00:00");return isNaN(d)?ds:d.toLocaleDateString(undefined,{weekday:"short",month:"numeric",day:"numeric"});}
+  var ERRLAB={trip:"Trip charge",code:"Incorrect code",missord:"Missed order",addr:"Address",dtw:"Date/Time win",oentry:"Order entry",mrf:"MRF",pdriver:"Prev driver"};
+  function avg(rows,k){var s=0,c=0;rows.forEach(function(r){if(r[k]!=null){s+=r[k];c++;}});return c?s/c:null;}
+  function calls(rows,sn){
+    var gC=goalOf(sn,"call"),gO=goalOf(sn,"order"),gA=goalOf(sn,"acct");
+    rows=rows.filter(function(r){return r.att||r.call!=null||r.order!=null||r.acct!=null||r.zoom!=null||r.vc!=null;});
+    if(!rows.length)return '<div class="qz-empty">No call or order scores this month.</div>';
+    var h='<div class="md-avg">Month average &mdash; Value creator <b class="'+cls(avg(rows,"call"),gC)+'">'+pct(avg(rows,"call"))+'</b> &middot; Order accuracy <b class="'+cls(avg(rows,"order"),gO)+'">'+pct(avg(rows,"order"))+'</b> &middot; Accounting accuracy <b class="'+cls(avg(rows,"acct"),gA)+'">'+pct(avg(rows,"acct"))+'</b></div>';
+    h+='<div class="dt-scroll"><table class="md-tbl"><tr><th>Day</th><th>Attendance</th><th>Zoom</th><th>V.Creator</th><th>Value creator</th><th>Orders</th><th>Order errors</th><th>Order acc.</th><th>COD orders</th><th>Acct errors</th><th>Acct acc.</th></tr>';
+    rows.slice().reverse().forEach(function(r){
+      var el=Object.keys(r.errs||{}).map(function(k){return (ERRLAB[k]||k)+" "+r.errs[k];}).join(", ");
+      h+='<tr><td><b>'+esc(fmtDay(r.d))+'</b></td><td>'+esc(r.att||"")+'</td><td>'+cnum(r.zoom)+'</td><td>'+cnum(r.vc)+'</td><td class="md-p '+cls(r.call,gC)+'">'+pct(r.call)+'</td><td>'+cnum(r.orders)+'</td><td>'+(r.oerr?('<b>'+r.oerr+'</b><div class="md-sub">'+esc(el)+'</div>'):(r.orders!=null?"0":"—"))+'</td><td class="md-p '+cls(r.order,gO)+'">'+pct(r.order)+'</td><td>'+cnum(r.cod)+'</td><td>'+cnum(r.acctErr)+'</td><td class="md-p '+cls(r.acct,gA)+'">'+pct(r.acct)+'</td></tr>';
+    });
+    return h+'</table></div>';
+  }
+  function msgs(rows,sn,kind){
+    var key=kind==="text"?"tx":"em",pk=kind==="text"?"text":"email",goal=goalOf(sn,pk),lim=kind==="text"?"5 min":"15 min";
+    rows=rows.filter(function(r){return (r[key]&&r[key].length)||(kind==="email"&&r.tp);});
+    if(!rows.length)return '<div class="qz-empty">No '+(kind==="text"?"texts":"emails")+' scored this month.</div>';
+    var h='<div class="md-avg">Month average <b class="'+cls(avg(rows,pk),goal)+'">'+pct(avg(rows,pk))+'</b>'+(goal!=null?' &middot; goal '+goal+'%':'')+' &middot; each message is out of 4: on time (within '+lim+'), greeting, message, grammar. Days with nothing logged don&rsquo;t count.</div>';
+    function yn(v){return v?'<span class="md-y">&#10003;</span>':'<span class="md-n">&#10007;</span>';}
+    rows.slice().reverse().forEach(function(r){
+      var list=r[key]||[];
+      h+='<div class="md-day"><div class="md-dayh"><span>'+esc(fmtDay(r.d))+' &middot; '+list.length+' '+(kind==="text"?"text":"email")+(list.length===1?"":"s")+'</span><span class="'+cls(r[pk],goal)+'">'+pct(r[pk])+'</span></div>';
+      if(kind==="email"&&r.tp){var t=r.tp,c=(t.am?1:0)+(t.mid?1:0)+(t.eod?1:0);h+='<div style="padding:6px 12px;font-size:12.5px">Team player: Morning '+yn(t.am)+' &nbsp; Mid-day '+yn(t.mid)+' &nbsp; End of day '+yn(t.eod)+' &nbsp; <b>'+Math.round(c/3*100)+'%</b></div>';}
+      if(list.length){h+='<table class="md-tbl"><tr><th>#</th><th>Customer</th><th>Received</th><th>Replied</th><th>On time</th><th>Greeting</th><th>Message</th><th>Grammar</th><th>Points</th></tr>';
+        list.forEach(function(m,i){var pts=m.o+m.g+m.m+m.s;h+='<tr><td>'+(i+1)+'</td><td>'+esc(m.c)+'</td><td>'+esc(m.r||"—")+'</td><td>'+esc(m.p||"—")+'</td><td>'+yn(m.o)+'</td><td>'+yn(m.g)+'</td><td>'+yn(m.m)+'</td><td>'+yn(m.s)+'</td><td><b>'+pts+'/4</b></td></tr>';});
+        h+='</table>';}
+      h+='</div>';
+    });
+    return h;
+  }
+  function render(){
+    var w=document.getElementById("mydataBody");if(!w)return;var sn=snap();
+    if(!sn){w.innerHTML='<div class="qz-empty">'+(isLive()?"Your scores haven&rsquo;t been published yet. Check back after your supervisor&rsquo;s next scoreboard update.":"Pick an agent to see their data.")+'</div>';return;}
+    if(!sn.det){w.innerHTML='<div class="qz-empty">Your day-by-day detail will show here after your supervisor&rsquo;s next scoreboard update.</div>';return;}
+    var M=months();if(!_mon){_mon=M[0].k;var any=sn.det.some(function(r){return monKey(r.d)===_mon;});if(!any)_mon=M[1].k;}
+    var tabs=[["calls","Calls & orders"]];if(sn.txt)tabs.push(["text","Text"]);if(sn.eml)tabs.push(["email","Email"]);
+    if(!tabs.some(function(t){return t[0]===_sub;}))_sub="calls";
+    var h='<div class="md-bar">'+tabs.map(function(t){return '<button type="button" class="md-tab'+(t[0]===_sub?" on":"")+'" data-sub="'+t[0]+'">'+esc(t[1])+'</button>';}).join("")+
+      '<select id="mdMonth">'+M.map(function(m){return '<option value="'+m.k+'"'+(m.k===_mon?" selected":"")+'>'+esc(m.lab)+'</option>';}).join("")+'</select></div>';
+    var rows=sn.det.filter(function(r){return monKey(r.d)===_mon;});
+    h+=_sub==="calls"?calls(rows,sn):msgs(rows,sn,_sub);
+    w.innerHTML=h;
+    w.querySelectorAll(".md-tab").forEach(function(b){b.addEventListener("click",function(){_sub=this.getAttribute("data-sub");render();});});
+    var ms=document.getElementById("mdMonth");if(ms)ms.addEventListener("change",function(){_mon=this.value;render();});
+  }
+  window.__weMyDataRefresh=render;
+  function wire(){
+    var t=document.getElementById("mydataTab");if(!t||t.__w)return;t.__w=true;var b=document.body;b.classList.add("md-ok");
+    t.addEventListener("click",function(){var was=b.classList.contains("mydata-open");b.classList.remove("coach-open","esc-open","hist-open","daily-open","checkin-open","mydata-open","panel-open");if(!was){b.classList.add("mydata-open","panel-open");_mon=null;render();}});
+    ["coachTab","escTab","histTab","dailyTab","checkinTab"].forEach(function(id){var x=document.getElementById(id);if(x)x.addEventListener("click",function(){b.classList.remove("mydata-open");},true);});
+    var cl=document.querySelector("#mydataPanel .side-close");if(cl)cl.addEventListener("click",function(){b.classList.remove("mydata-open","panel-open");});
+    var sel=document.getElementById("agentSelect");if(sel)sel.addEventListener("change",function(){if(b.classList.contains("mydata-open"))setTimeout(function(){_mon=null;render();},120);});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire();
 })();
 </script>
 </body>
