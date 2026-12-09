@@ -620,6 +620,9 @@
   .md-dayh{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:#f2f6fa;font-weight:800;color:#13427a;}
   .md-y{color:#1f6b41;font-weight:800;} .md-n{color:#C00000;font-weight:800;}
   .md-avg{margin:0 0 10px;font-size:13px;color:#3d4750;}
+  .md-view{display:inline-flex;border:1px solid #c9d3de;border-radius:8px;overflow:hidden;margin-left:auto;}
+  .md-view button{border:none;background:#fff;color:#13427a;font-weight:800;font-size:12.5px;padding:6px 12px;cursor:pointer;}
+  .md-view button.on{background:#13427a;color:#fff;}
 
   /* Answered call & Availability show only on the manager/supervisor view, not the agent's */
   body.agentpv #metricPanel tr[data-m="answered"],body.agentpv #metricPanel tr[data-m="avail"],body.agentview #metricPanel tr[data-m="answered"],body.agentview #metricPanel tr[data-m="avail"]{display:none;}
@@ -2182,7 +2185,7 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     </div>
     <div id="mydataPanel" class="side-panel">
       <div class="coach-head"><b>My Data</b><button class="side-close" type="button" aria-label="Close">&times;</button></div>
-      <p class="coach-lede">The day-by-day detail behind your Scoreboard &mdash; read-only. Pick a month to see each day&rsquo;s scores.</p>
+      <p class="coach-lede">The day-by-day detail behind your Scoreboard &mdash; read-only. Switch between <b>Monthly</b> and <b>Weekly</b>, then pick a month or week to see each day&rsquo;s scores.</p>
       <div id="mydataBody"></div>
     </div>
   </div>
@@ -4432,7 +4435,7 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
    Leaders and "Preview as agent" see the selected agent's detail built live. */
 (function(){
   "use strict";
-  var _sub="calls",_mon=null;
+  var _sub="calls",_mon=null,_view="month",_wk=null;
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function pct(v){return v==null?"—":(Math.round(v*10)/10).toFixed(1)+"%";}
   function cnum(v){return v==null||v===""?"—":String(v);}
@@ -4446,14 +4449,21 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function goalOf(sn,k){var m=sn&&sn.metrics&&sn.metrics[k];return m&&m.goal!=null?m.goal:null;}
   function monKey(ds){return ds.slice(0,7);}
   function months(){var t=new Date(),out=[];for(var i=0;i<3;i++){var d=new Date(t.getFullYear(),t.getMonth()-i,1);out.push({k:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),lab:d.toLocaleDateString(undefined,{month:"long",year:"numeric"})+(i===0?" (this month)":"")});}return out;}
+  function isoD(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  /* weeks run Monday–Sunday; 13 weeks covers the 90 days of stored detail */
+  function weeks(){var t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()+6)%7));var out=[];
+    for(var i=0;i<13;i++){var s=new Date(t);s.setDate(t.getDate()-7*i);var e=new Date(s);e.setDate(s.getDate()+6);
+      var f=function(x){return x.toLocaleDateString(undefined,{month:"short",day:"numeric"});};
+      out.push({k:isoD(s),e:isoD(e),lab:f(s)+" – "+f(e)+(i===0?" (this week)":i===1?" (last week)":"")});}
+    return out;}
   function fmtDay(ds){var d=new Date(ds+"T00:00:00");return isNaN(d)?ds:d.toLocaleDateString(undefined,{weekday:"short",month:"numeric",day:"numeric"});}
   var ERRLAB={trip:"Trip charge",code:"Incorrect code",missord:"Missed order",addr:"Address",dtw:"Date/Time win",oentry:"Order entry",mrf:"MRF",pdriver:"Prev driver"};
   function avg(rows,k){var s=0,c=0;rows.forEach(function(r){if(r[k]!=null){s+=r[k];c++;}});return c?s/c:null;}
-  function calls(rows,sn){
+  function calls(rows,sn,per){
     var gC=goalOf(sn,"call"),gO=goalOf(sn,"order"),gA=goalOf(sn,"acct");
     rows=rows.filter(function(r){return r.att||r.call!=null||r.order!=null||r.acct!=null||r.zoom!=null||r.vc!=null;});
-    if(!rows.length)return '<div class="qz-empty">No call or order scores this month.</div>';
-    var h='<div class="md-avg">Month average &mdash; Value creator <b class="'+cls(avg(rows,"call"),gC)+'">'+pct(avg(rows,"call"))+'</b> &middot; Order accuracy <b class="'+cls(avg(rows,"order"),gO)+'">'+pct(avg(rows,"order"))+'</b> &middot; Accounting accuracy <b class="'+cls(avg(rows,"acct"),gA)+'">'+pct(avg(rows,"acct"))+'</b></div>';
+    if(!rows.length)return '<div class="qz-empty">No call or order scores this '+per+'.</div>';
+    var h='<div class="md-avg">'+(per==="week"?"Week":"Month")+' average &mdash; Value creator <b class="'+cls(avg(rows,"call"),gC)+'">'+pct(avg(rows,"call"))+'</b> &middot; Order accuracy <b class="'+cls(avg(rows,"order"),gO)+'">'+pct(avg(rows,"order"))+'</b> &middot; Accounting accuracy <b class="'+cls(avg(rows,"acct"),gA)+'">'+pct(avg(rows,"acct"))+'</b></div>';
     h+='<div class="dt-scroll"><table class="md-tbl"><tr><th>Day</th><th>Attendance</th><th>Zoom</th><th>V.Creator</th><th>Value creator</th><th>Orders</th><th>Order errors</th><th>Order acc.</th><th>COD orders</th><th>Acct errors</th><th>Acct acc.</th></tr>';
     rows.slice().reverse().forEach(function(r){
       var el=Object.keys(r.errs||{}).map(function(k){return (ERRLAB[k]||k)+" "+r.errs[k];}).join(", ");
@@ -4461,11 +4471,11 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     });
     return h+'</table></div>';
   }
-  function msgs(rows,sn,kind){
+  function msgs(rows,sn,kind,per){
     var key=kind==="text"?"tx":"em",pk=kind==="text"?"text":"email",goal=goalOf(sn,pk),lim=kind==="text"?"5 min":"15 min";
     rows=rows.filter(function(r){return (r[key]&&r[key].length)||(kind==="email"&&r.tp);});
-    if(!rows.length)return '<div class="qz-empty">No '+(kind==="text"?"texts":"emails")+' scored this month.</div>';
-    var h='<div class="md-avg">Month average <b class="'+cls(avg(rows,pk),goal)+'">'+pct(avg(rows,pk))+'</b>'+(goal!=null?' &middot; goal '+goal+'%':'')+' &middot; each message is out of 4: on time (within '+lim+'), greeting, message, grammar. Days with nothing logged don&rsquo;t count.</div>';
+    if(!rows.length)return '<div class="qz-empty">No '+(kind==="text"?"texts":"emails")+' scored this '+per+'.</div>';
+    var h='<div class="md-avg">'+(per==="week"?"Week":"Month")+' average <b class="'+cls(avg(rows,pk),goal)+'">'+pct(avg(rows,pk))+'</b>'+(goal!=null?' &middot; goal '+goal+'%':'')+' &middot; each message is out of 4: on time (within '+lim+'), greeting, message, grammar. Days with nothing logged don&rsquo;t count.</div>';
     function yn(v){return v?'<span class="md-y">&#10003;</span>':'<span class="md-n">&#10007;</span>';}
     rows.slice().reverse().forEach(function(r){
       var list=r[key]||[];
@@ -4483,23 +4493,30 @@ window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(!sn){w.innerHTML='<div class="qz-empty">'+(isLive()?"Your scores haven&rsquo;t been published yet. Check back after your supervisor&rsquo;s next scoreboard update.":"Pick an agent to see their data.")+'</div>';return;}
     if(!sn.det){w.innerHTML='<div class="qz-empty">Your day-by-day detail will show here after your supervisor&rsquo;s next scoreboard update.</div>';return;}
     var M=months();if(!_mon){_mon=M[0].k;var any=sn.det.some(function(r){return monKey(r.d)===_mon;});if(!any)_mon=M[1].k;}
+    var W=weeks();if(!_wk){_wk=W[0].k;var anyW=sn.det.some(function(r){return r.d>=W[0].k&&r.d<=W[0].e;});if(!anyW)_wk=W[1].k;}
+    var wkSel=W.filter(function(x){return x.k===_wk;})[0]||W[0];
     var tabs=[["calls","Calls & orders"]];if(sn.txt)tabs.push(["text","Text"]);if(sn.eml)tabs.push(["email","Email"]);
     if(!tabs.some(function(t){return t[0]===_sub;}))_sub="calls";
     var h='<div class="md-bar">'+tabs.map(function(t){return '<button type="button" class="md-tab'+(t[0]===_sub?" on":"")+'" data-sub="'+t[0]+'">'+esc(t[1])+'</button>';}).join("")+
-      '<select id="mdMonth">'+M.map(function(m){return '<option value="'+m.k+'"'+(m.k===_mon?" selected":"")+'>'+esc(m.lab)+'</option>';}).join("")+'</select></div>';
-    var rows=sn.det.filter(function(r){return monKey(r.d)===_mon;});
-    h+=_sub==="calls"?calls(rows,sn):msgs(rows,sn,_sub);
+      '<span class="md-view"><button type="button" data-view="month"'+(_view==="month"?' class="on"':'')+'>Monthly</button><button type="button" data-view="week"'+(_view==="week"?' class="on"':'')+'>Weekly</button></span>'+
+      (_view==="week"
+        ?'<select id="mdWeek">'+W.map(function(x){return '<option value="'+x.k+'"'+(x.k===_wk?" selected":"")+'>'+esc(x.lab)+'</option>';}).join("")+'</select>'
+        :'<select id="mdMonth">'+M.map(function(m){return '<option value="'+m.k+'"'+(m.k===_mon?" selected":"")+'>'+esc(m.lab)+'</option>';}).join("")+'</select>')+'</div>';
+    var rows=_view==="week"?sn.det.filter(function(r){return r.d>=wkSel.k&&r.d<=wkSel.e;}):sn.det.filter(function(r){return monKey(r.d)===_mon;});
+    h+=_sub==="calls"?calls(rows,sn,_view):msgs(rows,sn,_sub,_view);
     w.innerHTML=h;
     w.querySelectorAll(".md-tab").forEach(function(b){b.addEventListener("click",function(){_sub=this.getAttribute("data-sub");render();});});
     var ms=document.getElementById("mdMonth");if(ms)ms.addEventListener("change",function(){_mon=this.value;render();});
+    var ws=document.getElementById("mdWeek");if(ws)ws.addEventListener("change",function(){_wk=this.value;render();});
+    w.querySelectorAll(".md-view button").forEach(function(b){b.addEventListener("click",function(){_view=this.getAttribute("data-view");render();});});
   }
   window.__weMyDataRefresh=render;
   function wire(){
     var t=document.getElementById("mydataTab");if(!t||t.__w)return;t.__w=true;var b=document.body;b.classList.add("md-ok");
-    t.addEventListener("click",function(){var was=b.classList.contains("mydata-open");b.classList.remove("coach-open","esc-open","hist-open","daily-open","checkin-open","mydata-open","panel-open");if(!was){b.classList.add("mydata-open","panel-open");_mon=null;render();}});
+    t.addEventListener("click",function(){var was=b.classList.contains("mydata-open");b.classList.remove("coach-open","esc-open","hist-open","daily-open","checkin-open","mydata-open","panel-open");if(!was){b.classList.add("mydata-open","panel-open");_mon=null;_wk=null;render();}});
     ["coachTab","escTab","histTab","dailyTab","checkinTab"].forEach(function(id){var x=document.getElementById(id);if(x)x.addEventListener("click",function(){b.classList.remove("mydata-open");},true);});
     var cl=document.querySelector("#mydataPanel .side-close");if(cl)cl.addEventListener("click",function(){b.classList.remove("mydata-open","panel-open");});
-    var sel=document.getElementById("agentSelect");if(sel)sel.addEventListener("change",function(){if(b.classList.contains("mydata-open"))setTimeout(function(){_mon=null;render();},120);});
+    var sel=document.getElementById("agentSelect");if(sel)sel.addEventListener("change",function(){if(b.classList.contains("mydata-open"))setTimeout(function(){_mon=null;_wk=null;render();},120);});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire();
 })();
