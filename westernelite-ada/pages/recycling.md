@@ -1,4 +1,8 @@
 # Recycling (ID 36625) â€” https://westernelite.com/recycling/
+
+**Status: COMPLETE (2026-12-21).** PageSpeed Insights mobile accessibility 89/100; Paul accepted the page as complete.
+- 2026-12-21 re-check: the page now has 14 Code Modules (all read in full via Echo). Rebuilt locally, the page content alone scored 100 on Lighthouse mobile accessibility, so the remaining points are site-wide (header/menu/footer), not in this page.
+- Site-wide lead for later: `Divi-Child/includes/social_icons.php` has Facebook/Twitter/Google icon images with no `alt` inside links with no text (WCAG 1.1.1 / 2.4.4). Theme-repo fix, not done yet.
 Read live: 2026-09-11 21:49:19 (modified_gmt) Â· Content truncated: yes (cut off inside an inline base64 image in Code Module 4, "SECTION 04 of 16 : RECYCLING SERVICES (cards)")
 
 ## How to apply

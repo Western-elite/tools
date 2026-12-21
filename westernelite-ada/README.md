@@ -18,7 +18,7 @@ The page-reading tool cuts every page off at ~60k characters, and most of these 
 | `pages/home.md` | Home (44) | 3 â€” â˜… hidden, Residential/Business button names | no |
 | `pages/dumpster-rental.md` | Dumpster Rental (1328) | 1 â€” â˜… hidden | no |
 | `pages/faq.md` | F.A.Q. (734) | 1 â€” â˜… hidden | no |
-| `pages/recycling.md` | Recycling (36625) | 0 visible | no (modules 1â€“3) |
+| `pages/recycling.md` | Recycling (36625) | **Complete 2026-12-21** â€” mobile accessibility 89/100, accepted by Paul | yes (all 14 modules) |
 | `pages/commercial.md` | Commercial (31486) | 0 visible â€” checklist only | no (first module) |
 | `pages/careers.md` | Careers (14664) | 0 visible â€” checklist only | no |
 | `pages/christmas-express.md` | Christmas Express (3458) | 0 visible â€” no H1 found, option for Paul | no |
