@@ -1078,7 +1078,9 @@ function computeMetrics(rows, since){
   m.payment = m.cod ? 1 - m.codNC / m.cod : null;
   m.cash    = m.cashN ? m.cashOk / m.cashN : null;
   m.pastdue = m.inn ? 1 - m.pastDue / m.inn : null;
-  var parts = [m.payment, m.cash, m.pastdue].filter(function(v){ return v != null; });
+  var accVal = { payment:m.payment, cash:m.cash, pastdue:m.pastdue };
+  var parts = D.accounting.filter(function(a){ return !a.retired; })
+    .map(function(a){ return accVal[a.id]; }).filter(function(v){ return v != null; });
   m.accounting = parts.length ? parts.reduce(function(a,b){ return a+b; }, 0) / parts.length : null;
   m.cs = m.csPoss ? m.csPts / m.csPoss : null;
   return m;
@@ -1185,7 +1187,7 @@ function cashCard(){
   ]);
 }
 function cashSummary(m){
-  return h('p',{class:'hint', style:'margin:0 0 16px', text: windowLabel(S.dataWin) + ': ' + m.cashOk + ' of ' + m.cashN + ' counts balanced (' + pct(m.cash) + '). Cash count accuracy feeds Accounting accuracy on the Data tab.'});
+  return h('p',{class:'hint', style:'margin:0 0 16px', text: windowLabel(S.dataWin) + ': ' + m.cashOk + ' of ' + m.cashN + ' counts balanced (' + pct(m.cash) + ').'});
 }
 function cashPanel(){
   var frag = document.createDocumentFragment();
@@ -1239,13 +1241,13 @@ function dataPanel(){
     h('div',{class:'body'},[
       h('div',{class:'stats'},[
         statTile('Ticket accuracy', pct(m.ticket), (m.inn+m.out) + ' tickets · ' + m.err + ' error' + (m.err===1?'':'s'), gatePill(levelGate('.g.ticket'), m.ticket, true)),
-        statTile('Accounting accuracy', pct(m.accounting), 'average of the 3 below', gatePill(levelGate('.g.acct'), m.accounting, true)),
+        statTile('Accounting accuracy', pct(m.accounting), 'average of the ' + D.accounting.filter(function(a){ return !a.retired; }).length + ' below', gatePill(levelGate('.g.acct'), m.accounting, true)),
         statTile('Customer service', pct(m.cs), m.csN + ' score' + (m.csN===1?'':'s'), gatePill(levelGate('.g.cs'), m.cs, true)),
         statTile('Attendance points', String(m.attPts), m.attN + ' incident' + (m.attN===1?'':'s') + ' · lower is better', gatePill(levelGate('.g.attendance'), m.attPts, false))
       ]),
       h('table',{class:'gates', style:'margin-top:14px'},[
         h('thead',{},[ h('tr',{},[ h('th',{text:'Accounting'}), h('th',{text:'Score'}), h('th',{text:'How it is figured'}) ])]),
-        h('tbody',{}, D.accounting.map(function(a){
+        h('tbody',{}, D.accounting.filter(function(a){ return !a.retired; }).map(function(a){
           var v = a.id === 'payment' ? m.payment : a.id === 'cash' ? m.cash : m.pastdue;
           var extra = a.id === 'payment' ? ' (' + m.codNC + ' of ' + m.cod + ')' :
                       a.id === 'cash' ? ' (' + m.cashOk + ' of ' + m.cashN + ' balanced)' :

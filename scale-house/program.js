@@ -284,10 +284,11 @@ window.PROGRAM = {
       { id: 'type2',      label: 'Type 2 error' },
       { id: 'no_tires',   label: 'No tires' }
     ],
-    // Accounting accuracy = average of these three (each shown on its own too)
+    // Accounting accuracy = average of the lines below that are not retired (each shown on its own too).
+    // Cash count is retired from the average (moving away from cash). Remove  retired: true  to bring it back.
     accounting: [
       { id: 'payment',  label: 'Payment collected correctly', how: '1 - COD not collected / COD tickets checked out' },
-      { id: 'cash',     label: 'Cash count balanced',         how: 'share of lunch and end-of-day counts that balanced' },
+      { id: 'cash',     retired: true, label: 'Cash count balanced', how: 'share of lunch and end-of-day counts that balanced' },
       { id: 'pastdue',  label: 'No past-due customers let through', how: '1 - past-due customers let through / check-ins' }
     ],
     // Customer service checklist (same questions as the Google Form). 3 points each; N/A counts as full points.
