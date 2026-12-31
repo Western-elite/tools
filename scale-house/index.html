@@ -764,6 +764,7 @@ function itemRow(it, depth){
 function gateTable(gates, windowNote){
   var tb = h('tbody');
   gates.forEach(function(g){
+    if (g.retired) return;
     var st = gate(g.id);
     var tgt = g.tbd || g.target == null
       ? pill('tbd','TBD')
