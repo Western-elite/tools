@@ -112,7 +112,7 @@ window.PROGRAM = {
       gates: [
         { id: 'l1.g.acct', label: 'Accounting accuracy', target: 99, unit: '%' },
         { id: 'l1.g.ticket', label: 'Ticket accuracy', target: 99, unit: '%' },
-        { id: 'l1.g.cashbox', label: 'Cash box accuracy', target: 93, unit: '%' },
+        { id: 'l1.g.cashbox', label: 'Cash box accuracy', retired: true, target: 93, unit: '%' },
         { id: 'l1.g.cs', label: 'Customer service scores', target: 85, unit: '%' },
         { id: 'l1.g.attendance', label: 'Time / attendance', target: 2.5, unit: '', max: true, info: ATT_INFO }
       ],
@@ -158,7 +158,7 @@ window.PROGRAM = {
       gates: [
         { id: 'l2.g.acct', label: 'Accounting accuracy', target: 99.5, unit: '%' },
         { id: 'l2.g.ticket', label: 'Ticket accuracy', target: 99.5, unit: '%' },
-        { id: 'l2.g.cashbox', label: 'Cash box accuracy', target: 95, unit: '%' },
+        { id: 'l2.g.cashbox', label: 'Cash box accuracy', retired: true, target: 95, unit: '%' },
         { id: 'l2.g.cs', label: 'Customer service scores', target: 90, unit: '%' },
         { id: 'l2.g.attendance', label: 'Time / attendance', target: 2, unit: '', max: true, info: ATT_INFO }
       ],
@@ -206,7 +206,7 @@ window.PROGRAM = {
       gates: [
         { id: 'l3.g.acct', label: 'Accounting accuracy', target: 99.8, unit: '%' },
         { id: 'l3.g.ticket', label: 'Ticket accuracy', target: 99.8, unit: '%' },
-        { id: 'l3.g.cashbox', label: 'Cash box accuracy', target: 97, unit: '%' },
+        { id: 'l3.g.cashbox', label: 'Cash box accuracy', retired: true, target: 97, unit: '%' },
         { id: 'l3.g.cs', label: 'Customer service scores', target: 95, unit: '%' },
         { id: 'l3.g.attendance', label: 'Time / attendance', target: 1.5, unit: '', max: true, info: ATT_INFO }
       ],
